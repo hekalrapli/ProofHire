@@ -1,0 +1,12 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// TODO (Backend): Tambahkan 8 model entitas Milestone 1 di sini
+// (users, challenges, stages, criteria, applications, submissions, assessments, assessment_scores)

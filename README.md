@@ -1,0 +1,90 @@
+# ProofHire
+
+Aplikasi web seleksi berbasis karya untuk Path Project Software Engineering Academya Arkavidia 11.0 (Milestone 1). Mendukung satu siklus seleksi penuh untuk dua peran: **Recruiter** (membuat tantangan beserta rubrik berbobot dan menilai karya) dan **Kandidat** (melihat tantangan, melamar, dan mengirim tautan karya).
+
+## Tech Stack
+
+- **Framework**: Next.js (App Router & API Routes) + TypeScript
+- **Styling**: Tailwind CSS
+- **Database & ORM**: PostgreSQL (Supabase) + Prisma ORM
+- **Autentikasi**: `bcryptjs` & JSON Web Token (`jsonwebtoken`)
+- **Validasi**: Zod
+
+## Struktur Proyek
+
+```text
+prisma/
+└── schema.prisma       # Definisi skema database & migration
+src/
+├── app/
+│   ├── api/            # Route handler REST API
+│   └── ...             # Halaman frontend (App Router)
+├── components/         # Komponen UI
+├── services/           # Logika bisnis (validasi rubrik, perhitungan skor, dll.)
+├── repositories/       # Operasi akses database melalui Prisma
+├── validators/         # Skema validasi input (Zod)
+├── lib/                # Utilitas bersama (Prisma client, helper auth, dll.)
+└── types/              # Tipe TypeScript bersama
+```
+
+## Menjalankan Secara Lokal
+
+### Prasyarat
+
+- Node.js v20 atau lebih baru
+- npm
+- Database PostgreSQL (Supabase Postgres)
+
+### Langkah Setup
+
+1. Clone repository dan install dependencies:
+
+```bash
+git clone <url-repository>
+cd <nama-folder-repo>
+npm install
+```
+
+2. Buat file `.env` dari template:
+
+```bash
+cp .env.example .env
+```
+
+Isi variabel berikut pada file `.env`:
+- `DATABASE_URL`: connection string PostgreSQL Supabase (Transaction pooler, port `6543`, dengan `?pgbouncer=true`).
+- `DIRECT_URL`: connection string PostgreSQL Supabase (Session pooler / Direct connection, port `5432`) untuk migration.
+- `JWT_SECRET`: string acak minimal 32 karakter untuk menandatangani token JWT.
+
+3. Generate Prisma Client dan jalankan migration database:
+
+```bash
+npx prisma generate
+npx prisma migrate dev
+```
+
+*(Jika file `prisma/seed.ts` sudah tersedia, isi data awal dengan `npx prisma db seed`.)*
+
+4. Jalankan server lokal:
+
+```bash
+npm run dev
+```
+
+Buka [http://localhost:3000](http://localhost:3000) di browser.
+
+## Akun Uji Coba Lokal
+
+Gunakan halaman Registrasi untuk membuat akun fiktif baru, atau gunakan akun seed lokal berikut *(akan diperbarui setelah skrip seed ditambahkan)*:
+
+| Peran | Email | Password |
+|---|---|---|
+| Recruiter | `recruiter@proofhire.local` *(placeholder)* | `password123` *(placeholder)* |
+| Kandidat | `kandidat@proofhire.local` *(placeholder)* | `password123` *(placeholder)* |
+
+## Perintah Berguna
+
+- `npm run dev` — menjalankan server development
+- `npm run build` — memeriksa build production
+- `npm run lint` — menjalankan ESLint
+- `npx prisma studio` — membuka antarmuka database lokal di browser
