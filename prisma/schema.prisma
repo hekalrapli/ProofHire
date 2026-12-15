@@ -8,9 +8,6 @@ datasource db {
   directUrl = env("DIRECT_URL")
 }
 
-// TODO (Backend): Tambahkan 8 model entitas Milestone 1 di sini
-// (users, challenges, stages, criteria, applications, submissions, assessments, assessment_scores)
-
 enum Role {
   RECRUITER
   CANDIDATE

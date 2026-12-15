@@ -17,21 +17,22 @@ const inputClassName =
 
 export default function RegisterForm() {
   const router = useRouter();
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [role, setRole] = useState<Role>("CANDIDATE");
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (isLoading) return;
+
     setError(null);
 
-    const trimmedName = name.trim();
-    const trimmedEmail = email.trim();
+    const formData = new FormData(event.currentTarget);
+    const name = String(formData.get("name") ?? "").trim();
+    const email = String(formData.get("email") ?? "").trim();
+    const password = String(formData.get("password") ?? "");
 
-    if (!trimmedName || !trimmedEmail || !password) {
+    if (!name || !email || !password) {
       setError("Semua kolom wajib diisi.");
       return;
     }
@@ -47,12 +48,7 @@ export default function RegisterForm() {
       const response = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: trimmedName,
-          email: trimmedEmail,
-          password,
-          role,
-        }),
+        body: JSON.stringify({ name, email, password, role }),
       });
       const result = await response.json();
 
@@ -76,13 +72,13 @@ export default function RegisterForm() {
   }
 
   return (
-    <div className="w-full max-w-md rounded-2xl border border-neutral-200 bg-white p-8 shadow-sm">
-      <div className="mb-6">
+    <div className="w-full max-w-sm rounded-2xl border border-neutral-200 bg-white p-6 sm:p-8">
+      <header className="mb-6 text-center">
         <p className="text-sm font-medium text-neutral-500">ProofHire</p>
         <h1 className="mt-1 text-2xl font-semibold tracking-tight text-neutral-900">
           Buat akun
         </h1>
-      </div>
+      </header>
 
       {error && (
         <div
@@ -93,9 +89,9 @@ export default function RegisterForm() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div>
-          <span className={labelClassName}>Peran</span>
+      <form method="post" onSubmit={handleSubmit} className="space-y-4">
+        <fieldset aria-describedby="role-description">
+          <legend className={labelClassName}>Peran</legend>
           <div className="grid grid-cols-2 rounded-lg bg-neutral-100 p-1">
             {roleOptions.map((option) => {
               const isSelected = option.value === role;
@@ -104,6 +100,7 @@ export default function RegisterForm() {
                 <button
                   key={option.value}
                   type="button"
+                  aria-pressed={isSelected}
                   disabled={isLoading}
                   onClick={() => setRole(option.value)}
                   className={`rounded-md py-2 text-sm font-medium transition ${
@@ -117,10 +114,10 @@ export default function RegisterForm() {
               );
             })}
           </div>
-          <p className="mt-1.5 text-xs text-neutral-500">
+          <p id="role-description" className="mt-1.5 text-xs text-neutral-500">
             Tidak dapat diubah setelah daftar.
           </p>
-        </div>
+        </fieldset>
 
         <div>
           <label htmlFor="name" className={labelClassName}>
@@ -128,11 +125,10 @@ export default function RegisterForm() {
           </label>
           <input
             id="name"
+            name="name"
             type="text"
             autoComplete="name"
             required
-            value={name}
-            onChange={(event) => setName(event.target.value)}
             placeholder="Nama lengkap"
             disabled={isLoading}
             className={inputClassName}
@@ -145,11 +141,10 @@ export default function RegisterForm() {
           </label>
           <input
             id="email"
+            name="email"
             type="email"
             autoComplete="email"
             required
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
             placeholder="nama@email.com"
             disabled={isLoading}
             className={inputClassName}
@@ -162,25 +157,26 @@ export default function RegisterForm() {
           </label>
           <input
             id="password"
+            name="password"
             type="password"
             autoComplete="new-password"
             required
             minLength={8}
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
             placeholder="Min. 8 karakter"
             disabled={isLoading}
             className={inputClassName}
           />
         </div>
 
-        <button
-          type="submit"
-          disabled={isLoading}
-          className="mt-2 w-full rounded-lg bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {isLoading ? "Memproses..." : "Daftar"}
-        </button>
+        <div className="flex justify-center pt-1">
+          <button
+            type="submit"
+            disabled={isLoading}
+            className="rounded-lg bg-neutral-900 px-6 py-2.5 text-sm font-medium text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {isLoading ? "Memproses..." : "Daftar"}
+          </button>
+        </div>
       </form>
 
       <p className="mt-6 text-center text-sm text-neutral-500">
