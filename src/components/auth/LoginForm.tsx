@@ -10,18 +10,20 @@ const inputClassName =
 
 export default function LoginForm() {
   const router = useRouter();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (isLoading) return;
+
     setError(null);
 
-    const trimmedEmail = email.trim();
+    const formData = new FormData(event.currentTarget);
+    const email = String(formData.get("email") ?? "").trim();
+    const password = String(formData.get("password") ?? "");
 
-    if (!trimmedEmail || !password) {
+    if (!email || !password) {
       setError("Email dan kata sandi wajib diisi.");
       return;
     }
@@ -32,7 +34,7 @@ export default function LoginForm() {
       const response = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: trimmedEmail, password }),
+        body: JSON.stringify({ email, password }),
       });
       const result = await response.json();
 
@@ -43,7 +45,7 @@ export default function LoginForm() {
 
       const destination =
         result.data.user.role === "RECRUITER"
-          ? "/recruiter/challenges" // sesuaikan dengan route FE 2
+          ? "/recruiter/challenges"
           : "/candidate/challenges";
 
       router.push(destination);
@@ -56,13 +58,13 @@ export default function LoginForm() {
   }
 
   return (
-    <div className="w-full max-w-md rounded-2xl border border-neutral-200 bg-white p-8 shadow-sm">
-      <div className="mb-6">
+    <div className="w-full max-w-sm rounded-2xl border border-neutral-200 bg-white p-6 sm:p-8">
+      <header className="mb-6 text-center">
         <p className="text-sm font-medium text-neutral-500">ProofHire</p>
         <h1 className="mt-1 text-2xl font-semibold tracking-tight text-neutral-900">
           Masuk
         </h1>
-      </div>
+      </header>
 
       {error && (
         <div
@@ -73,18 +75,17 @@ export default function LoginForm() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form method="post" onSubmit={handleSubmit} className="space-y-4">
         <div>
           <label htmlFor="email" className={labelClassName}>
             Email
           </label>
           <input
             id="email"
+            name="email"
             type="email"
             autoComplete="email"
             required
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
             placeholder="nama@email.com"
             disabled={isLoading}
             className={inputClassName}
@@ -97,24 +98,25 @@ export default function LoginForm() {
           </label>
           <input
             id="password"
+            name="password"
             type="password"
             autoComplete="current-password"
             required
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
             placeholder="••••••••"
             disabled={isLoading}
             className={inputClassName}
           />
         </div>
 
-        <button
-          type="submit"
-          disabled={isLoading}
-          className="mt-2 w-full rounded-lg bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {isLoading ? "Memproses..." : "Masuk"}
-        </button>
+        <div className="flex justify-center pt-1">
+          <button
+            type="submit"
+            disabled={isLoading}
+            className="rounded-lg bg-neutral-900 px-6 py-2.5 text-sm font-medium text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {isLoading ? "Memproses..." : "Masuk"}
+          </button>
+        </div>
       </form>
 
       <p className="mt-6 text-center text-sm text-neutral-500">
