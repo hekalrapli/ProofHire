@@ -1,13 +1,16 @@
 import {
     challengeExists,
+    createApplication,
     createChallenge,
+    createSubmission,
     findCandidateChallengeDetail,
     findCandidateChallenges,
     findRecruiterChallengeDetail,
     findRecruiterChallenges,
+    findSubmissionTarget,
 } from "@/repositories/challenges";
-import type { CreateChallengeInput } from "@/validators/challenges";
-import type { Role } from "@prisma/client"
+import type { CreateChallengeInput, CreateSubmissionInput } from "@/validators/challenges";
+import type { Role } from "@prisma/client";
 
 export async function createChallengeWithRubric(
     recruiterId: string,
@@ -91,4 +94,47 @@ export async function getChallengeDetail(id: string, user: { id: string; role: R
             })),
         },
     } as const;
+}
+
+function reject(status: number, code: string, message: string) {
+    return { status, error: { code, message } };
+}
+
+export async function applyToChallenge(challengeId: string, candidateId: string) {
+    if (!(await challengeExists(challengeId))) {
+        return reject(404, "CHALLENGE_NOT_FOUND", "Tantangan tidak ditemukan.");
+    }
+
+    const application = await createApplication(challengeId, candidateId);
+    if (!application) {
+        return reject(409, "ALREADY_APPLIED", "Anda sudah melamar tantangan ini.");
+    }
+
+    return { status: 201, data: application };
+}
+
+export async function submitChallengeWork(
+    challengeId: string,
+    candidateId: string,
+    input: CreateSubmissionInput
+) {
+    const target = await findSubmissionTarget(challengeId, candidateId);
+    if (!target) {
+        return reject(404, "CHALLENGE_NOT_FOUND", "Tantangan tidak ditemukan.");
+    }
+
+    const [application] = target.applications;
+    if (!application) {
+        return reject(400, "NOT_APPLIED", "Lamar tantangan sebelum mengirim karya.");
+    }
+
+    const [stage] = target.stages;
+    if (!stage) throw new Error("Tantangan tidak punya Tahap 1.");
+
+    const submission = await createSubmission(application.id, stage.id, input);
+    if (!submission) {
+        return reject(409, "ALREADY_SUBMITTED", "Anda sudah mengirim karya untuk Tahap 1.");
+    }
+
+    return { status: 201, data: submission };
 }

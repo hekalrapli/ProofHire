@@ -1,5 +1,6 @@
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import type { CreateChallengeInput } from "@/validators/challenges";
+import type { CreateChallengeInput, CreateSubmissionInput } from "@/validators/challenges";
 
 export function createChallenge(recruiterId: string, input: CreateChallengeInput) {
     const { instructions, criteria, ...challenge } = input;
@@ -173,4 +174,46 @@ export async function challengeExists(id: string) {
     });
 
     return challenge !== null;
+}
+
+function isDuplicate(error: unknown) {
+    return error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
+}
+
+export async function createApplication(challengeId: string, candidateId: string) {
+    try {
+        return await prisma.application.create({
+            data: { challengeId, candidateId },
+            select: { id: true, challengeId: true, candidateId: true, createdAt: true },
+        });
+    } catch (error) {
+        if (isDuplicate(error)) return null;
+        throw error;
+    }
+}
+
+export function findSubmissionTarget(challengeId: string, candidateId: string) {
+    return prisma.challenge.findUnique({
+        where: { id: challengeId },
+        select: {
+            applications: { where: { candidateId }, select: { id: true } },
+            stages: { where: { stageNumber: 1 }, select: { id: true } },
+        },
+    });
+}
+
+export async function createSubmission(
+    applicationId: string,
+    stageId: string,
+    input: CreateSubmissionInput
+) {
+    try {
+        return await prisma.submission.create({
+            data: { applicationId, stageId, ...input },
+            select: { ...submissionFields, applicationId: true, stageId: true },
+        });
+    } catch (error) {
+        if (isDuplicate(error)) return null;
+        throw error;
+    }
 }
