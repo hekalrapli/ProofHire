@@ -12,3 +12,10 @@ export const createChallengeSchema = z.object({
 });
 
 export type CreateChallengeInput = z.infer<typeof createChallengeSchema>;
+
+export const createSubmissionSchema = z.object({
+    repositoryUrl: z.string().trim().pipe(z.url({ protocol: /^https?$/ })),
+    summary: z.string().trim().min(1),
+});
+
+export type CreateSubmissionInput = z.infer<typeof createSubmissionSchema>;
