@@ -4,11 +4,18 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import ProofHireMark from "@/components/layout/ProofHireMark";
 
-type Role = "CANDIDATE" | "RECRUITER";
+export type Role = "CANDIDATE" | "RECRUITER";
+
+export interface SessionUser {
+  id: string;
+  name: string;
+  email: string;
+  role: Role;
+}
 
 interface RoleGuardProps {
   allowedRole?: Role;
-  children?: ReactNode;
+  children?: ReactNode | ((user: SessionUser) => ReactNode);
 }
 
 const roleHomeRoute: Record<Role, string> = {
@@ -16,13 +23,34 @@ const roleHomeRoute: Record<Role, string> = {
   CANDIDATE: "/candidate/challenges",
 };
 
+function parseSessionUser(value: unknown): SessionUser | null {
+  if (!value || typeof value !== "object") return null;
+
+  const user = value as Record<string, unknown>;
+  if (
+    typeof user.id !== "string" ||
+    typeof user.name !== "string" ||
+    typeof user.email !== "string" ||
+    (user.role !== "RECRUITER" && user.role !== "CANDIDATE")
+  ) {
+    return null;
+  }
+
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+  };
+}
+
 export default function RoleGuard(props: RoleGuardProps) {
   return <SessionCheck key={props.allowedRole} {...props} />;
 }
 
 function SessionCheck({ allowedRole, children }: RoleGuardProps) {
   const router = useRouter();
-  const [isAuthorized, setIsAuthorized] = useState(false);
+  const [user, setUser] = useState<SessionUser | null>(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -40,19 +68,19 @@ function SessionCheck({ allowedRole, children }: RoleGuardProps) {
         const result = res.ok ? await res.json() : null;
         if (!isMounted) return;
 
-        const userRole: unknown = result?.data?.user?.role;
+        const sessionUser = parseSessionUser(result?.data?.user);
 
-        if (userRole !== "RECRUITER" && userRole !== "CANDIDATE") {
+        if (!sessionUser) {
           router.replace("/login");
           return;
         }
 
-        if (userRole !== allowedRole) {
-          router.replace(roleHomeRoute[userRole]);
+        if (sessionUser.role !== allowedRole) {
+          router.replace(roleHomeRoute[sessionUser.role]);
           return;
         }
 
-        setIsAuthorized(true);
+        setUser(sessionUser);
       } catch {
         if (isMounted) {
           router.replace("/login");
@@ -67,11 +95,11 @@ function SessionCheck({ allowedRole, children }: RoleGuardProps) {
     };
   }, [allowedRole, router]);
 
-  if (!isAuthorized) {
+  if (!user) {
     return <SessionLoading />;
   }
 
-  return <>{children}</>;
+  return <>{typeof children === "function" ? children(user) : children}</>;
 }
 
 function SessionLoading() {
