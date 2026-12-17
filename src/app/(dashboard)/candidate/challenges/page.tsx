@@ -2,7 +2,6 @@ import { notFound } from "next/navigation";
 import ChallengeWorkspace from "@/components/candidate/ChallengeWorkspace";
 import { MOCK_CHALLENGES } from "@/lib/mock/candidate-challenges";
 import type { CandidateChallengeItem } from "@/types/candidate";
-import RoleGuard from "@/components/auth/RoleGuard";
 
 export default async function CandidateChallengesPage({
   searchParams,
@@ -30,12 +29,10 @@ export default async function CandidateChallengesPage({
   if (id !== undefined && !challenge) notFound();
 
   return (
-    // <RoleGuard allowedRole="CANDIDATE">
-        <ChallengeWorkspace
-        challenges={challenges}
-        challenge={challenge}
-        isListPage={id === undefined}
-        />
-    // </RoleGuard>
+    <ChallengeWorkspace
+      challenges={challenges}
+      challenge={challenge}
+      isListPage={id === undefined}
+    />
   );
 }
