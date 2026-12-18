@@ -3,8 +3,8 @@
 import { CircleAlert, CircleCheck, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
-import { createChallenge } from "@/lib/mock/recruiter-challenges";
-import type { CreatedChallenge } from "@/types/recruiter";
+import { postApi } from "@/lib/api-client";
+import type { CreateChallengePayload, CreatedChallenge } from "@/types/recruiter";
 
 interface CriterionField {
   key: number;
@@ -84,7 +84,7 @@ export default function CreateChallengeForm() {
 
     setError(null);
 
-    const payload = {
+    const payload: CreateChallengePayload = {
       title: fields.title.trim(),
       targetRole: fields.targetRole.trim(),
       description: fields.description.trim(),
@@ -111,7 +111,7 @@ export default function CreateChallengeForm() {
     setIsSaving(true);
 
     try {
-      setSavedChallenge(await createChallenge(payload));
+      setSavedChallenge(await postApi<CreatedChallenge>("/api/challenges", payload));
     } catch (caught) {
       setError(caught instanceof Error && caught.message ? caught.message : SAVE_FAILED_MESSAGE);
     } finally {
@@ -134,7 +134,7 @@ export default function CreateChallengeForm() {
 
         <div className="mt-5 flex flex-wrap gap-2">
           <Link
-            href="/recruiter/challenges"
+            href={{ pathname: "/recruiter/challenges", query: { id: savedChallenge.id } }}
             className="rounded-full bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-neutral-800"
           >
             Buka penilaian karya

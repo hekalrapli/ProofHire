@@ -30,3 +30,31 @@ export interface CreatedChallenge {
   };
   createdAt: string;
 }
+
+export interface RecruiterChallengeItem {
+  id: string;
+  title: string;
+  targetRole: string;
+  submissionCount: number;
+  createdAt: string;
+}
+
+export interface RecruiterAssessment {
+  id: string;
+  finalScore: number;
+  assessedAt: string;
+  scores: { criterionId: string; score: number }[];
+}
+
+export interface RecruiterSubmission {
+  id: string;
+  candidate: { id: string; name: string; email: string };
+  repositoryUrl: string;
+  summary: string;
+  submittedAt: string;
+  assessment: RecruiterAssessment | null;
+}
+
+export interface RecruiterChallengeDetail extends Omit<CreatedChallenge, "createdAt"> {
+  submissions: RecruiterSubmission[];
+}

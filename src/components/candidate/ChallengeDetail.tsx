@@ -1,5 +1,6 @@
 import { CircleCheck } from "lucide-react";
 import { useState } from "react";
+import { postApi } from "@/lib/api-client";
 import type {
   CandidateChallengeDetail,
   CandidateChallengeProgress,
@@ -16,21 +17,16 @@ export default function ChallengeDetail({
   challenge,
   onProgressChange,
 }: ChallengeDetailProps) {
-  const { title, targetRole, description, stage, application, submission } =
+  const { id, title, targetRole, description, stage, application, submission } =
     challenge;
+  const challengePath = `/api/challenges/${encodeURIComponent(id)}`;
 
   async function handleSubmitWork(work: CandidateWork) {
-    await new Promise((resolve) => setTimeout(resolve, 700));
-    const now = new Date();
-
-    onProgressChange({
-      application,
-      submission: {
-        ...work,
-        id: `sub_${now.getTime()}`,
-        submittedAt: now.toISOString(),
-      },
-    });
+    const submission = await postApi<NonNullable<CandidateChallengeProgress["submission"]>>(
+      `${challengePath}/submissions`,
+      work,
+    );
+    onProgressChange({ application, submission });
   }
 
   let actionCard;
@@ -40,7 +36,7 @@ export default function ChallengeDetail({
   } else if (application) {
     actionCard = <SubmitWorkForm onSubmitWork={handleSubmitWork} />;
   } else {
-    actionCard = <ApplyCard onProgressChange={onProgressChange} />;
+    actionCard = <ApplyCard challengePath={challengePath} onProgressChange={onProgressChange} />;
   }
 
   return (
@@ -69,8 +65,10 @@ export default function ChallengeDetail({
 }
 
 function ApplyCard({
+  challengePath,
   onProgressChange,
 }: {
+  challengePath: string;
   onProgressChange: (progress: CandidateChallengeProgress) => void;
 }) {
   const [isApplying, setIsApplying] = useState(false);
@@ -83,15 +81,12 @@ function ApplyCard({
     setIsApplying(true);
 
     try {
-      await new Promise((resolve) => setTimeout(resolve, 600));
-      const now = new Date();
-
-      onProgressChange({
-        application: { id: `app_${now.getTime()}`, createdAt: now.toISOString() },
-        submission: null,
-      });
-    } catch {
-      setError("Gagal melamar tantangan. Periksa koneksi, lalu coba lagi.");
+      const application = await postApi<NonNullable<CandidateChallengeProgress["application"]>>(
+        `${challengePath}/applications`,
+      );
+      onProgressChange({ application, submission: null });
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Gagal melamar tantangan. Coba lagi.");
     } finally {
       setIsApplying(false);
     }

@@ -8,7 +8,7 @@ export default function CreateChallengePage() {
           Buat tantangan
         </h1>
         <p className="mt-1 text-sm text-neutral-600">
-          Tantangan hanya dapat dilihat dan dikelola olehmu.
+          Kandidat dapat melihat tantangan setelah disimpan. Hanya kamu yang dapat menilai karya yang masuk.
         </p>
       </header>
 

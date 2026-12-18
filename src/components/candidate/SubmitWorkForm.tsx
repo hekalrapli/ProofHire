@@ -40,8 +40,8 @@ export default function SubmitWorkForm({ onSubmitWork }: SubmitWorkFormProps) {
 
     try {
       await onSubmitWork({ repositoryUrl, summary });
-    } catch {
-      setError("Karya gagal dikirim. Periksa koneksi, lalu coba lagi.");
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Karya gagal dikirim. Coba lagi.");
     } finally {
       setIsLoading(false);
     }
