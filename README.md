@@ -75,12 +75,18 @@ Buka [http://localhost:3000](http://localhost:3000) di browser.
 
 ## Akun Uji Coba Lokal
 
-Gunakan halaman Registrasi untuk membuat akun fiktif baru, atau gunakan akun seed lokal berikut *(akan diperbarui setelah skrip seed ditambahkan)*:
+Di halaman [Masuk](http://localhost:3000/login), pilih **Kandidat** atau **Recruiter** di bagian **Masuk dengan akun contoh**. Jika database pengembangan baru, buat kedua akun berikut di halaman [Daftar](http://localhost:3000/register) agar tombol bisa digunakan.
 
 | Peran | Email | Password |
 |---|---|---|
-| Recruiter | `recruiter@proofhire.local` *(placeholder)* | `password123` *(placeholder)* |
-| Kandidat | `kandidat@proofhire.local` *(placeholder)* | `password123` *(placeholder)* |
+| Recruiter | `recruiter.tes@example.com` | `password123` |
+| Kandidat | `raka.tes@example.com` | `password123` |
+
+### Coba Satu Siklus Seleksi
+
+1. Sebagai recruiter, buat tantangan dengan empat kriteria berbobot `35`, `25`, `20`, dan `20`.
+2. Sebagai kandidat, buka tantangan, lamar, lalu kirim tautan repositori dan ringkasan. Muat ulang halaman untuk melihat status **Karya terkirim**.
+3. Sebagai recruiter, pilih tantangan dan kiriman di **Penilaian Karya**, beri nilai `5`, `4`, `4`, dan `4`, lalu simpan. Skor dari backend adalah `87,0 / 100`.
 
 ## Perintah Berguna
 

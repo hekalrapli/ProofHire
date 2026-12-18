@@ -3,6 +3,8 @@
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import LoadError from "@/components/layout/LoadError";
+import { useApiData } from "@/lib/use-api-data";
 import type {
   CandidateChallengeDetail,
   CandidateChallengeItem,
@@ -11,16 +13,20 @@ import type {
 import ChallengeDetail from "./ChallengeDetail";
 
 interface ChallengeWorkspaceProps {
-  challenges: CandidateChallengeItem[];
-  challenge: CandidateChallengeDetail | null;
-  isListPage: boolean;
+  requestedId?: string;
 }
 
 export default function ChallengeWorkspace({
-  challenges,
-  challenge,
-  isListPage,
+  requestedId,
 }: ChallengeWorkspaceProps) {
+  const list = useApiData<CandidateChallengeItem[]>("/api/challenges");
+  const challenges = list.data ?? [];
+  const selectedId = requestedId ?? challenges[0]?.id;
+  const detail = useApiData<CandidateChallengeDetail>(
+    selectedId ? `/api/challenges/${encodeURIComponent(selectedId)}` : null,
+  );
+  const challenge = detail.data;
+  const isListPage = requestedId === undefined;
   const [progressById, setProgressById] = useState<
     Partial<Record<string, CandidateChallengeProgress>>
   >({});
@@ -35,9 +41,12 @@ export default function ChallengeWorkspace({
     });
   }
 
-  const selectedChallenge = challenge
-    ? { ...challenge, ...progressById[challenge.id] }
-    : null;
+  const progress = challenge && progressById[challenge.id];
+  const selectedChallenge = challenge && {
+    ...challenge,
+    application: challenge.application ?? progress?.application ?? null,
+    submission: challenge.submission ?? progress?.submission ?? null,
+  };
   const activeStyle = isListPage ? "lg:bg-neutral-100" : "bg-neutral-100";
   const listColumnClass = isListPage ? "min-w-0" : "hidden min-w-0 lg:block";
   const detailColumnClass = isListPage ? "hidden min-w-0 lg:block" : "min-w-0";
@@ -65,18 +74,22 @@ export default function ChallengeWorkspace({
 
       <div className="grid items-start gap-8 lg:grid-cols-[minmax(13rem,29%)_minmax(0,1fr)] xl:gap-10">
         <nav aria-label="Daftar tantangan" className={listColumnClass}>
-          {challenges.length === 0 ? (
+          {list.isLoading ? (
+            <p role="status" className="text-sm text-neutral-600">Memuat daftar tantangan...</p>
+          ) : list.error ? (
+            <LoadError message={list.error} retry={list.retry} />
+          ) : challenges.length === 0 ? (
             <p className="text-sm text-neutral-600">Belum ada tantangan yang tersedia.</p>
           ) : (
             <ul className="space-y-1">
               {challenges.map((item) => {
-                const isActive = item.id === selectedChallenge?.id;
+                const isActive = item.id === selectedId;
                 const progress = progressById[item.id];
                 let status = item.applicationStatus;
 
                 if (progress?.submission) {
                   status = "SUBMITTED";
-                } else if (progress?.application) {
+                } else if (progress?.application && status === "NOT_APPLIED") {
                   status = "APPLIED";
                 }
 
@@ -122,6 +135,8 @@ export default function ChallengeWorkspace({
         </nav>
 
         <div className={detailColumnClass}>
+          {detail.isLoading && <p role="status" className="text-sm text-neutral-600">Memuat detail tantangan...</p>}
+          {detail.error && <LoadError message={detail.error} retry={detail.retry} />}
           {selectedChallenge && (
             <ChallengeDetail
               key={selectedChallenge.id}
