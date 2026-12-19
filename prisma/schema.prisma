@@ -8,5 +8,130 @@ datasource db {
   directUrl = env("DIRECT_URL")
 }
 
-// TODO (Backend): Tambahkan 8 model entitas Milestone 1 di sini
-// (users, challenges, stages, criteria, applications, submissions, assessments, assessment_scores)
+enum Role {
+  RECRUITER
+  CANDIDATE
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  name         String   @db.VarChar(120)
+  email        String   @unique @db.VarChar(255)
+  passwordHash String   @map("password_hash")
+  role         Role
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  challenges   Challenge[]
+  applications Application[]
+  assessments  Assessment[]
+
+  @@map("users")
+}
+
+model Challenge {
+  id          String   @id @default(uuid()) @db.Uuid
+  recruiterId String   @map("recruiter_id") @db.Uuid
+  title       String   @db.VarChar(200)
+  targetRole  String   @map("target_role") @db.VarChar(150)
+  description String
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  recruiter    User          @relation(fields: [recruiterId], references: [id])
+  stages       Stage[]
+  applications Application[]
+
+  @@index([recruiterId])
+  @@map("challenges")
+}
+
+model Stage {
+  id           String   @id @default(uuid()) @db.Uuid
+  challengeId  String   @map("challenge_id") @db.Uuid
+  stageNumber  Int      @default(1) @map("stage_number")
+  title        String   @default("Tahap 1") @db.VarChar(120)
+  instructions String
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  challenge   Challenge    @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  criteria    Criterion[]
+  submissions Submission[]
+
+  @@unique([challengeId, stageNumber])
+  @@map("stages")
+}
+
+model Criterion {
+  id         String @id @default(uuid()) @db.Uuid
+  stageId    String @map("stage_id") @db.Uuid
+  name       String @db.VarChar(150)
+  weight     Int
+  orderIndex Int    @default(0) @map("order_index")
+
+  stage            Stage             @relation(fields: [stageId], references: [id], onDelete: Cascade)
+  assessmentScores AssessmentScore[]
+
+  @@index([stageId])
+  @@map("criteria")
+}
+
+model Application {
+  id          String   @id @default(uuid()) @db.Uuid
+  challengeId String   @map("challenge_id") @db.Uuid
+  candidateId String   @map("candidate_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  challenge   Challenge    @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  candidate   User         @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  submissions Submission[]
+
+  @@unique([candidateId, challengeId])
+  @@index([challengeId])
+  @@index([candidateId])
+  @@map("applications")
+}
+
+model Submission {
+  id            String   @id @default(uuid()) @db.Uuid
+  applicationId String   @map("application_id") @db.Uuid
+  stageId       String   @map("stage_id") @db.Uuid
+  repositoryUrl String   @map("repository_url")
+  summary       String
+  submittedAt   DateTime @default(now()) @map("submitted_at") @db.Timestamptz(6)
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  stage       Stage       @relation(fields: [stageId], references: [id])
+  assessment  Assessment?
+
+  @@unique([applicationId, stageId])
+  @@index([stageId])
+  @@map("submissions")
+}
+
+model Assessment {
+  id           String   @id @default(uuid()) @db.Uuid
+  submissionId String   @unique @map("submission_id") @db.Uuid
+  recruiterId  String   @map("recruiter_id") @db.Uuid
+  finalScore   Decimal  @map("final_score") @db.Decimal(5, 1)
+  assessedAt   DateTime @default(now()) @map("assessed_at") @db.Timestamptz(6)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  submission Submission        @relation(fields: [submissionId], references: [id])
+  recruiter  User              @relation(fields: [recruiterId], references: [id])
+  scores     AssessmentScore[]
+
+  @@index([recruiterId])
+  @@map("assessments")
+}
+
+model AssessmentScore {
+  id           String @id @default(uuid()) @db.Uuid
+  assessmentId String @map("assessment_id") @db.Uuid
+  criterionId  String @map("criterion_id") @db.Uuid
+  score        Int
+
+  assessment Assessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  criterion  Criterion  @relation(fields: [criterionId], references: [id])
+
+  @@unique([assessmentId, criterionId])
+  @@map("assessment_scores")
+}
