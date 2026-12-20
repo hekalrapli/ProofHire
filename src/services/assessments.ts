@@ -1,3 +1,4 @@
+import { calculateWeightedScore } from "@/lib/scoring";
 import { findSubmissionForAssessment, saveAssessment } from "@/repositories/assessments";
 import type { AssessSubmissionInput } from "@/validators/assessments";
 
@@ -42,8 +43,7 @@ export async function assessSubmission(
         scores.push({ criterionId: id, criterionName: name, weight, score });
     }
 
-    const weightedScore = scores.reduce((total, { weight, score }) => total + weight * score / 5, 0);
-    const finalScore = Math.round(weightedScore * 10) / 10;
+    const finalScore = calculateWeightedScore(scores);
     const assessment = await saveAssessment(submissionId, recruiterId, finalScore, scores);
 
     return {
