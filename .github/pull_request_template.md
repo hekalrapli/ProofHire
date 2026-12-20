@@ -2,9 +2,8 @@
 - 
 
 ## Dampak ke Migration / API Contract
-- [ ] Tidak ada
-- [ ] Ada perubahan migration (`npx prisma migrate dev` diperlukan)
-- [ ] Ada perubahan API contract (jelaskan singkat di bawah)
+- Migration: Tidak ada / Ada (`npx prisma migrate dev` diperlukan)
+- API Contract: Tidak ada / Ada (jelaskan singkat di bawah)
 
 ## Cara Uji Lokal
 - 
