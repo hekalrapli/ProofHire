@@ -73,6 +73,12 @@ npm run dev
 
 Buka [http://localhost:3000](http://localhost:3000) di browser.
 
+**Preview kandidat Milestone 2:** Saat `npm run dev`, buka
+[http://localhost:3000/candidate/challenges](http://localhost:3000/candidate/challenges)
+untuk mencoba lima tantangan mock tanpa login atau database. Melamar dan mengirim
+karya hanya mengubah data mock di tab tersebut; reload mengembalikannya ke awal.
+Untuk memakai API dan akun asli di development, jalankan `PROOFHIRE_CANDIDATE_MOCK=0 npm run dev`.
+
 ## Akun Uji Coba Lokal
 
 Di halaman [Masuk](http://localhost:3000/login), pilih **Kandidat** atau **Recruiter** di bagian **Masuk dengan akun contoh**. Jika database pengembangan baru, buat kedua akun berikut di halaman [Daftar](http://localhost:3000/register) agar tombol bisa digunakan.
