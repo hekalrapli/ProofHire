@@ -1,23 +1,16 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { getSessionUser } from "@/services/auth";
+import { fail, requireUser } from "@/lib/api-auth";
 
 export async function GET(request: NextRequest) {
     try {
-        const token = request.cookies.get("proofhire_token")?.value;
-        const user = await getSessionUser(token);
+        const auth = await requireUser(request);
 
-        if (!user) {
-            return NextResponse.json(
-                { error: { code: "UNAUTHORIZED", message: "Sesi tidak valid." } },
-                { status: 401 }
-            );
-        }
+        if (!auth.ok) return auth.response;
+
+        const { user } = auth;
 
         return NextResponse.json({ data: { user } });
     } catch {
-        return NextResponse.json(
-            { error: { code: "INTERNAL_SERVER_ERROR", message: "Gagal memuat profil." } },
-            { status: 500 }
-        );
+        return fail(500, "INTERNAL_SERVER_ERROR", "Gagal memuat profil.");
     }
 }

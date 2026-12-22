@@ -1,22 +1,21 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
-import { getSessionUser } from "@/services/auth";
+import { fail, requireUser } from "@/lib/api-auth";
 import { applyToChallenge } from "@/services/challenges";
-
-function fail(status: number, code: string, message: string) {
-    return NextResponse.json({ error: { code, message } }, { status });
-}
 
 export async function POST(
     request: NextRequest,
     { params }: { params: Promise<{ id: string }> }
 ) {
     try {
-        const user = await getSessionUser(request.cookies.get("proofhire_token")?.value);
-        if (!user) return fail(401, "UNAUTHORIZED", "Sesi tidak valid.");
-        if (user.role !== "CANDIDATE") {
-            return fail(403, "FORBIDDEN", "Hanya Kandidat yang bisa melamar.");
-        }
+        const auth = await requireUser(request, {
+            role: "CANDIDATE",
+            forbiddenMessage: "Hanya Kandidat yang bisa melamar.",
+        });
+
+        if (!auth.ok) return auth.response;
+
+        const { user } = auth;
 
         const { id } = await params;
         if (!z.uuid().safeParse(id).success) {

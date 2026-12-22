@@ -1,20 +1,18 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { getSessionUser } from "@/services/auth";
+import { fail, requireUser } from "@/lib/api-auth";
 import { createChallengeWithRubric, listChallenges } from "@/services/challenges";
 import { createChallengeSchema } from "@/validators/challenges";
 
-
-function fail(status: number, code: string, message: string) {
-    return NextResponse.json({ error: { code, message } }, { status });
-}
-
 export async function POST(request: NextRequest) {
     try {
-        const user = await getSessionUser(request.cookies.get("proofhire_token")?.value);
-        if (!user) return fail(401, "UNAUTHORIZED", "Sesi tidak valid.");
-        if (user.role !== "RECRUITER") {
-            return fail(403, "FORBIDDEN", "Hanya recruiter yang bisa membuat tantangan.");
-        }
+        const auth = await requireUser(request, {
+            role: "RECRUITER",
+            forbiddenMessage: "Hanya recruiter yang bisa membuat tantangan.",
+        });
+
+        if (!auth.ok) return auth.response;
+
+        const { user } = auth;
 
         const input = createChallengeSchema.safeParse(await request.json().catch(() => null));
         if (!input.success) return fail(400, "VALIDATION_ERROR", "Data tantangan tidak valid.");
@@ -32,10 +30,11 @@ export async function POST(request: NextRequest) {
 
 export async function GET(request: NextRequest) {
     try {
-        const user = await getSessionUser(
-            request.cookies.get("proofhire_token")?.value
-        );
-        if (!user) return fail(401, "UNAUTHORIZED", "Sesi tidak valid.");
+        const auth = await requireUser(request);
+
+        if (!auth.ok) return auth.response;
+
+        const { user } = auth;
 
         const challenges = await listChallenges(user);
         return NextResponse.json({ data: challenges });
