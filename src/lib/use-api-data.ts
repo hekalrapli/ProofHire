@@ -3,7 +3,10 @@
 import { useEffect, useState } from "react";
 import { requestApi } from "./api-client";
 
-export function useApiData<T>(path: string | null) {
+export function useApiData<T>(
+  path: string | null,
+  loadData: (path: string, init: RequestInit) => Promise<T> = requestApi<T>,
+) {
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<{
     path: string;
@@ -16,22 +19,24 @@ export function useApiData<T>(path: string | null) {
     if (!path) return;
 
     const controller = new AbortController();
-    requestApi<T>(path, { signal: controller.signal }).then(
-      (data) => {
+    const load = async () => {
+      try {
+        const data = await loadData(path, { signal: controller.signal });
         if (!controller.signal.aborted) setResult({ path, attempt, data });
-      },
-      (error: unknown) => {
-        if (controller.signal.aborted) return;
+      } catch (error) {
+        if (controller.signal.aborted || (error instanceof Error && error.name === "AbortError")) return;
         setResult({
           path,
           attempt,
           error: error instanceof Error ? error.message : "Data gagal dimuat.",
         });
-      },
-    );
+      }
+    };
+
+    void load();
 
     return () => controller.abort();
-  }, [path, attempt]);
+  }, [path, attempt, loadData]);
 
   const current = result?.path === path && result.attempt === attempt ? result : undefined;
   return {
