@@ -12,10 +12,19 @@ export async function requestApi<T>(path: string, init?: RequestInit): Promise<T
   return result.data;
 }
 
-export function postApi<T>(path: string, body: unknown = {}) {
-  return requestApi<T>(path, {
-    method: "POST",
+export function jsonRequest(method: "POST" | "PATCH", body: unknown = {}): RequestInit {
+  return {
+    method,
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
-  });
+  };
+}
+
+export function postApi<T>(path: string, body?: unknown) {
+  return requestApi<T>(path, jsonRequest("POST", body));
+}
+
+// fetch melempar TypeError berbahasa Inggris saat koneksi putus, jadi pesannya diganti.
+export function getErrorMessage(error: unknown, fallback: string) {
+  return error instanceof Error && !(error instanceof TypeError) ? error.message : fallback;
 }

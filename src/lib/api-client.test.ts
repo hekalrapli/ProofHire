@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { requestApi } from "./api-client";
+import { getErrorMessage, requestApi } from "./api-client";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -21,4 +21,9 @@ it("still reports malformed responses as request failures", async () => {
   vi.stubGlobal("fetch", async () => new Response("Not JSON"));
 
   await expect(requestApi("/api/challenges")).rejects.toThrow("Permintaan gagal. Coba lagi.");
+});
+
+it("keeps API messages but replaces the browser's network error", () => {
+  expect(getErrorMessage(new Error("Rubrik sudah terkunci."), "Koneksi terputus.")).toBe("Rubrik sudah terkunci.");
+  expect(getErrorMessage(new TypeError("Failed to fetch"), "Koneksi terputus.")).toBe("Koneksi terputus.");
 });

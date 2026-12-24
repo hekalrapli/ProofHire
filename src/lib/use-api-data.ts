@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { requestApi } from "./api-client";
+import { getErrorMessage, requestApi } from "./api-client";
 
 export function useApiData<T>(
   path: string | null,
@@ -28,7 +28,7 @@ export function useApiData<T>(
         setResult({
           path,
           attempt,
-          error: error instanceof Error ? error.message : "Data gagal dimuat.",
+          error: getErrorMessage(error, "Terjadi kesalahan saat mengambil data."),
         });
       }
     };
