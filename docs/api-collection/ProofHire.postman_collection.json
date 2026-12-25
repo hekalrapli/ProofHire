@@ -1,0 +1,1669 @@
+{
+  "info": {
+    "name": "ProofHire — Milestone 1 dan 2",
+    "description": "Jalankan folder secara terpisah. Isi demoPassword di environment lokal dan aktifkan cookie jar.",
+    "schema": "https://schema.postman.com/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api",
+      "type": "string"
+    },
+    {
+      "key": "recruiterEmail",
+      "value": "recruiter.tes@example.com",
+      "type": "string"
+    },
+    {
+      "key": "demoPassword",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "demoChallengeId",
+      "value": "53e10a2f-7b66-4aea-b0aa-7d26427350fa",
+      "type": "string"
+    },
+    {
+      "key": "candidateEmail",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "challengeId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "applicationId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "stage1",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "stage2",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "criterion11",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "criterion12",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "criterion21",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "criterion22",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "submission1",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "submission2",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "aiSubmissionId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "generatedAt",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Alur seleksi",
+      "item": [
+        {
+          "name": "Login RECRUITER",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{authBody}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const password = pm.variables.get(\"demoPassword\");",
+                  "if (!password) throw new Error(\"Isi demoPassword di environment lokal.\");",
+                  "const email = pm.variables.get(\"recruiterEmail\");",
+                  "pm.variables.set(\"authBody\", JSON.stringify({ email, password }));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Login RECRUITER\", function () {",
+                  "    try {",
+                  "        pm.response.to.have.status(200);",
+                  "pm.expect(pm.response.json().data.user.role).to.eql(\"RECRUITER\");",
+                  "    } catch (error) {",
+                  "        pm.execution.setNextRequest(null);",
+                  "        throw error;",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Profil recruiter",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Profil recruiter\", function () {",
+                  "    try {",
+                  "        pm.response.to.have.status(200);",
+                  "pm.expect(pm.response.json().data.user.role).to.eql(\"RECRUITER\");",
+                  "    } catch (error) {",
+                  "        pm.execution.setNextRequest(null);",
+                  "        throw error;",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Daftar challenge recruiter",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/challenges"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Daftar challenge recruiter\", function () {",
+                  "    try {",
+                  "        pm.response.to.have.status(200);",
+                  "    } catch (error) {",
+                  "        pm.execution.setNextRequest(null);",
+                  "        throw error;",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Buat challenge Seleksi dua tahap",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/challenges",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Seleksi dua tahap\",\n  \"targetRole\": \"Backend Engineer\",\n  \"description\": \"Fixture Postman lokal.\",\n  \"stages\": [\n    {\n      \"title\": \"Penyaringan\",\n      \"instructions\": \"Kerjakan tahap Penyaringan.\",\n      \"passingThreshold\": 70,\n      \"criteria\": [\n        {\n          \"name\": \"Fungsionalitas\",\n          \"weight\": 50,\n          \"minScore\": 3\n        },\n        {\n          \"name\": \"Kualitas kode\",\n          \"weight\": 50,\n          \"minScore\": 3\n        }\n      ]\n    },\n    {\n      \"title\": \"Final\",\n      \"instructions\": \"Kerjakan tahap Final.\",\n      \"passingThreshold\": 70,\n      \"criteria\": [\n        {\n          \"name\": \"Fungsionalitas\",\n          \"weight\": 50,\n          \"minScore\": 3\n        },\n        {\n          \"name\": \"Kualitas kode\",\n          \"weight\": 50,\n          \"minScore\": 3\n        }\n      ]\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Buat challenge Seleksi dua tahap\", function () {",
+                  "    try {",
+                  "        pm.response.to.have.status(201);",
+                  "const data = pm.response.json().data;",
+                  "pm.expect(data.stages).to.have.lengthOf(2);",
+                  "pm.collectionVariables.set(\"challengeId\", data.id);",
+                  "data.stages.forEach((stage, i) => {",
+                  "    pm.collectionVariables.set(\"stage\" + (i + 1), stage.id);",
+                  "    stage.criteria.forEach((criterion, j) => {",
+                  "        pm.collectionVariables.set(\"criterion\" + (i + 1) + (j + 1), criterion.id);",
+                  "    });",
+                  "});",
+                  "    } catch (error) {",
+                  "        pm.execution.setNextRequest(null);",
+                  "        throw error;",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Edit judul challenge",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/challenges/{{challengeId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Seleksi dua tahap — diedit\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Edit judul challenge\", function () {",
+                  "    try {",
+                  "        pm.response.to.have.status(200);",
+                  "    } catch (error) {",
+                  "        pm.execution.setNextRequest(null);",
+                  "        throw error;",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Daftar kandidat fixture",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/register",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{authBody}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const password = pm.variables.get(\"demoPassword\");",
+                  "if (!password) throw new Error(\"Isi demoPassword di environment lokal.\");",
+                  "const email = \"proofhire-\" + pm.variables.replaceIn(\"{{$guid}}\") + \"@example.com\";",
+                  "pm.collectionVariables.set(\"candidateEmail\", email);",
+                  "pm.variables.set(\"authBody\", JSON.stringify({ name: \"Kandidat Postman\", email, password, role: \"CANDIDATE\" }));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Daftar kandidat fixture\", function () {",
+                  "    try {",
+                  "        pm.response.to.have.status(201);",
+                  "pm.expect(pm.response.json().data.user.role).to.eql(\"CANDIDATE\");",
+                  "    } catch (error) {",
+                  "        pm.execution.setNextRequest(null);",
+                  "        throw error;",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Daftar challenge kandidat",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/challenges"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Daftar challenge kandidat\", function () {",
+                  "    try {",
+                  "        pm.response.to.have.status(200);",
+                  "    } catch (error) {",
+                  "        pm.execution.setNextRequest(null);",
+                  "        throw error;",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lamar challenge",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/challenges/{{challengeId}}/applications"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Lamar challenge\", function () {",
+                  "    try {",
+                  "        pm.response.to.have.status(201);",
+                  "const data = pm.response.json().data;",
+                  "pm.expect(data.status).to.eql(\"BERJALAN\");",
+                  "pm.expect(data.currentStageId).to.eql(pm.collectionVariables.get(\"stage1\"));",
+                  "pm.collectionVariables.set(\"applicationId\", data.id);",
+                  "    } catch (error) {",
+                  "        pm.execution.setNextRequest(null);",
+                  "        throw error;",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tolak kiriman ke tahap nonaktif",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/challenges/{{challengeId}}/submissions",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stageId\": \"{{stage2}}\",\n  \"repositoryUrl\": \"https://github.com/hekalrapli/ProofHire\",\n  \"summary\": \"Karya fiktif untuk uji API Milestone 2.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Tolak kiriman ke tahap nonaktif\", function () {",
+                  "    try {",
+                  "        pm.response.to.have.status(409);",
+                  "pm.expect(pm.response.json().error.code).to.eql(\"STAGE_NOT_ACTIVE\");",
+                  "    } catch (error) {",
+                  "        pm.execution.setNextRequest(null);",
+                  "        throw error;",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Kirim karya tahap 1",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/challenges/{{challengeId}}/submissions",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stageId\": \"{{stage1}}\",\n  \"repositoryUrl\": \"https://github.com/hekalrapli/ProofHire\",\n  \"summary\": \"Karya fiktif untuk uji API Milestone 2.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Kirim karya tahap 1\", function () {",
+                  "    try {",
+                  "        pm.response.to.have.status(201);",
+                  "pm.collectionVariables.set(\"submission1\", pm.response.json().data.id);",
+                  "    } catch (error) {",
+                  "        pm.execution.setNextRequest(null);",
+                  "        throw error;",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login RECRUITER",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{authBody}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const password = pm.variables.get(\"demoPassword\");",
+                  "if (!password) throw new Error(\"Isi demoPassword di environment lokal.\");",
+                  "const email = pm.variables.get(\"recruiterEmail\");",
+                  "pm.variables.set(\"authBody\", JSON.stringify({ email, password }));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Login RECRUITER\", function () {",
+                  "    try {",
+                  "        pm.response.to.have.status(200);",
+                  "pm.expect(pm.response.json().data.user.role).to.eql(\"RECRUITER\");",
+                  "    } catch (error) {",
+                  "        pm.execution.setNextRequest(null);",
+                  "        throw error;",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Skor tepat pada ambang dan maju tahap",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/submissions/{{submission1}}/assessment",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"scores\": [\n    {\n      \"criterionId\": \"{{criterion11}}\",\n      \"score\": 4\n    },\n    {\n      \"criterionId\": \"{{criterion12}}\",\n      \"score\": 3\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Skor tepat pada ambang dan maju tahap\", function () {",
+                  "    try {",
+                  "        pm.response.to.have.status(200);",
+                  "const data = pm.response.json().data;",
+                  "pm.expect(data.assessment.finalScore).to.eql(70);",
+                  "pm.expect(data.assessment.decision).to.eql(\"LOLOS\");",
+                  "pm.expect(data.application.status).to.eql(\"BERJALAN\");",
+                  "pm.expect(data.application.currentStageId).to.eql(pm.collectionVariables.get(\"stage2\"));",
+                  "    } catch (error) {",
+                  "        pm.execution.setNextRequest(null);",
+                  "        throw error;",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tolak edit rubrik terkunci",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/challenges/{{challengeId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stages\": [\n    {\n      \"title\": \"Penyaringan\",\n      \"instructions\": \"Kerjakan tahap Penyaringan.\",\n      \"passingThreshold\": 70,\n      \"criteria\": [\n        {\n          \"name\": \"Rubrik diubah\",\n          \"weight\": 50,\n          \"minScore\": 3\n        },\n        {\n          \"name\": \"Kualitas kode\",\n          \"weight\": 50,\n          \"minScore\": 3\n        }\n      ],\n      \"id\": \"{{stage1}}\"\n    },\n    {\n      \"title\": \"Final\",\n      \"instructions\": \"Kerjakan tahap Final.\",\n      \"passingThreshold\": 70,\n      \"criteria\": [\n        {\n          \"name\": \"Fungsionalitas\",\n          \"weight\": 50,\n          \"minScore\": 3\n        },\n        {\n          \"name\": \"Kualitas kode\",\n          \"weight\": 50,\n          \"minScore\": 3\n        }\n      ],\n      \"id\": \"{{stage2}}\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Tolak edit rubrik terkunci\", function () {",
+                  "    try {",
+                  "        pm.response.to.have.status(409);",
+                  "pm.expect(pm.response.json().error.code).to.eql(\"RUBRIC_LOCKED\");",
+                  "    } catch (error) {",
+                  "        pm.execution.setNextRequest(null);",
+                  "        throw error;",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tolak ubah urutan tahap terkunci",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/challenges/{{challengeId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stages\": [\n    {\n      \"title\": \"Final\",\n      \"instructions\": \"Kerjakan tahap Final.\",\n      \"passingThreshold\": 70,\n      \"criteria\": [\n        {\n          \"name\": \"Fungsionalitas\",\n          \"weight\": 50,\n          \"minScore\": 3\n        },\n        {\n          \"name\": \"Kualitas kode\",\n          \"weight\": 50,\n          \"minScore\": 3\n        }\n      ],\n      \"id\": \"{{stage2}}\"\n    },\n    {\n      \"title\": \"Penyaringan\",\n      \"instructions\": \"Kerjakan tahap Penyaringan.\",\n      \"passingThreshold\": 70,\n      \"criteria\": [\n        {\n          \"name\": \"Fungsionalitas\",\n          \"weight\": 50,\n          \"minScore\": 3\n        },\n        {\n          \"name\": \"Kualitas kode\",\n          \"weight\": 50,\n          \"minScore\": 3\n        }\n      ],\n      \"id\": \"{{stage1}}\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Tolak ubah urutan tahap terkunci\", function () {",
+                  "    try {",
+                  "        pm.response.to.have.status(409);",
+                  "pm.expect(pm.response.json().error.code).to.eql(\"STAGE_ORDER_LOCKED\");",
+                  "    } catch (error) {",
+                  "        pm.execution.setNextRequest(null);",
+                  "        throw error;",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verifikasi rubrik dan urutan tetap sama",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/challenges/{{challengeId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Verifikasi rubrik dan urutan tetap sama\", function () {",
+                  "    try {",
+                  "        pm.response.to.have.status(200);",
+                  "const data = pm.response.json().data;",
+                  "pm.expect(data.stages.map(s => s.id)).to.eql([pm.collectionVariables.get(\"stage1\"), pm.collectionVariables.get(\"stage2\")]);",
+                  "pm.expect(data.stages[0].criteria[0].name).to.eql(\"Fungsionalitas\");",
+                  "pm.expect(data.stages[0].isRubricLocked).to.eql(true);",
+                  "    } catch (error) {",
+                  "        pm.execution.setNextRequest(null);",
+                  "        throw error;",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login CANDIDATE",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{authBody}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const password = pm.variables.get(\"demoPassword\");",
+                  "if (!password) throw new Error(\"Isi demoPassword di environment lokal.\");",
+                  "const email = pm.variables.get(\"candidateEmail\");",
+                  "pm.variables.set(\"authBody\", JSON.stringify({ email, password }));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Login CANDIDATE\", function () {",
+                  "    try {",
+                  "        pm.response.to.have.status(200);",
+                  "pm.expect(pm.response.json().data.user.role).to.eql(\"CANDIDATE\");",
+                  "    } catch (error) {",
+                  "        pm.execution.setNextRequest(null);",
+                  "        throw error;",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verifikasi tahap baru belum menerima kiriman",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/challenges/{{challengeId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Verifikasi tahap baru belum menerima kiriman\", function () {",
+                  "    try {",
+                  "        pm.response.to.have.status(200);",
+                  "const data = pm.response.json().data;",
+                  "const stage = data.stages[1];",
+                  "pm.expect(data.application.currentStageId).to.eql(pm.collectionVariables.get(\"stage2\"));",
+                  "pm.expect(stage.progressStatus).to.eql(\"BELUM_KIRIM\");",
+                  "pm.expect(stage.submission).to.eql(null);",
+                  "    } catch (error) {",
+                  "        pm.execution.setNextRequest(null);",
+                  "        throw error;",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Kirim karya tahap 2",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/challenges/{{challengeId}}/submissions",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stageId\": \"{{stage2}}\",\n  \"repositoryUrl\": \"https://github.com/hekalrapli/ProofHire\",\n  \"summary\": \"Karya fiktif untuk uji API Milestone 2.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Kirim karya tahap 2\", function () {",
+                  "    try {",
+                  "        pm.response.to.have.status(201);",
+                  "pm.collectionVariables.set(\"submission2\", pm.response.json().data.id);",
+                  "    } catch (error) {",
+                  "        pm.execution.setNextRequest(null);",
+                  "        throw error;",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login RECRUITER",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{authBody}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const password = pm.variables.get(\"demoPassword\");",
+                  "if (!password) throw new Error(\"Isi demoPassword di environment lokal.\");",
+                  "const email = pm.variables.get(\"recruiterEmail\");",
+                  "pm.variables.set(\"authBody\", JSON.stringify({ email, password }));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Login RECRUITER\", function () {",
+                  "    try {",
+                  "        pm.response.to.have.status(200);",
+                  "pm.expect(pm.response.json().data.user.role).to.eql(\"RECRUITER\");",
+                  "    } catch (error) {",
+                  "        pm.execution.setNextRequest(null);",
+                  "        throw error;",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Gugur karena satu nilai di bawah minimum",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/submissions/{{submission2}}/assessment",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"scores\": [\n    {\n      \"criterionId\": \"{{criterion21}}\",\n      \"score\": 5\n    },\n    {\n      \"criterionId\": \"{{criterion22}}\",\n      \"score\": 2\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Gugur karena satu nilai di bawah minimum\", function () {",
+                  "    try {",
+                  "        pm.response.to.have.status(200);",
+                  "const data = pm.response.json().data;",
+                  "pm.expect(data.assessment.finalScore).to.eql(70);",
+                  "pm.expect(data.assessment.decision).to.eql(\"TIDAK_LOLOS\");",
+                  "pm.expect(data.application.status).to.eql(\"GUGUR\");",
+                  "    } catch (error) {",
+                  "        pm.execution.setNextRequest(null);",
+                  "        throw error;",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Audit menyebut alasan gugur",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/applications/{{applicationId}}/summary"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Audit menyebut alasan gugur\", function () {",
+                  "    try {",
+                  "        pm.response.to.have.status(200);",
+                  "const logs = pm.response.json().data.auditLogs;",
+                  "pm.expect(logs.some(log => log.actionType === \"APPLICATION_REJECTED\" && log.reason.includes(\"min. score\"))).to.eql(true);",
+                  "    } catch (error) {",
+                  "        pm.execution.setNextRequest(null);",
+                  "        throw error;",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tolak aktivasi dengan alasan kosong",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/applications/{{applicationId}}/reactivate",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Tolak aktivasi dengan alasan kosong\", function () {",
+                  "    try {",
+                  "        pm.response.to.have.status(400);",
+                  "    } catch (error) {",
+                  "        pm.execution.setNextRequest(null);",
+                  "        throw error;",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Aktifkan kembali di tahap yang sama",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/applications/{{applicationId}}/reactivate",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Koreksi penilaian fixture.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Aktifkan kembali di tahap yang sama\", function () {",
+                  "    try {",
+                  "        pm.response.to.have.status(200);",
+                  "const data = pm.response.json().data;",
+                  "pm.expect(data.application.status).to.eql(\"BERJALAN\");",
+                  "pm.expect(data.application.currentStageId).to.eql(pm.collectionVariables.get(\"stage2\"));",
+                  "pm.expect(data.auditLog.actionType).to.eql(\"APPLICATION_REACTIVATED\");",
+                  "    } catch (error) {",
+                  "        pm.execution.setNextRequest(null);",
+                  "        throw error;",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lulus tahap terakhir",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/submissions/{{submission2}}/assessment",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"scores\": [\n    {\n      \"criterionId\": \"{{criterion21}}\",\n      \"score\": 4\n    },\n    {\n      \"criterionId\": \"{{criterion22}}\",\n      \"score\": 4\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Lulus tahap terakhir\", function () {",
+                  "    try {",
+                  "        pm.response.to.have.status(200);",
+                  "const data = pm.response.json().data;",
+                  "pm.expect(data.application.status).to.eql(\"DITERIMA\");",
+                  "    } catch (error) {",
+                  "        pm.execution.setNextRequest(null);",
+                  "        throw error;",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Audit mencatat keputusan diterima",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/applications/{{applicationId}}/summary"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Audit mencatat keputusan diterima\", function () {",
+                  "    try {",
+                  "        pm.response.to.have.status(200);",
+                  "pm.expect(pm.response.json().data.auditLogs.some(log => log.actionType === \"APPLICATION_ACCEPTED\")).to.eql(true);",
+                  "    } catch (error) {",
+                  "        pm.execution.setNextRequest(null);",
+                  "        throw error;",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/logout"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Logout\", function () {",
+                  "    try {",
+                  "        pm.response.to.have.status(200);",
+                  "    } catch (error) {",
+                  "        pm.execution.setNextRequest(null);",
+                  "        throw error;",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "AI sukses dan cache",
+      "description": "Gunakan key Gemini valid dan jalankan seed.",
+      "item": [
+        {
+          "name": "Login RECRUITER",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{authBody}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const password = pm.variables.get(\"demoPassword\");",
+                  "if (!password) throw new Error(\"Isi demoPassword di environment lokal.\");",
+                  "const email = pm.variables.get(\"recruiterEmail\");",
+                  "pm.variables.set(\"authBody\", JSON.stringify({ email, password }));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Login RECRUITER\", function () {",
+                  "    try {",
+                  "        pm.response.to.have.status(200);",
+                  "pm.expect(pm.response.json().data.user.role).to.eql(\"RECRUITER\");",
+                  "    } catch (error) {",
+                  "        pm.execution.setNextRequest(null);",
+                  "        throw error;",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pilih kiriman Raka tahap 2 dari seed",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/challenges/{{demoChallengeId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Pilih kiriman Raka tahap 2 dari seed\", function () {",
+                  "    try {",
+                  "        pm.response.to.have.status(200);",
+                  "const stage = pm.response.json().data.stages.find(item => item.stageNumber === 2);",
+                  "const work = stage?.submissions.find(item => item.candidate.email === \"raka.tes@example.com\");",
+                  "pm.expect(work, \"Jalankan seed demo dahulu\").to.be.an(\"object\");",
+                  "pm.collectionVariables.set(\"aiSubmissionId\", work.id);",
+                  "    } catch (error) {",
+                  "        pm.execution.setNextRequest(null);",
+                  "        throw error;",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Generate dan simpan ringkasan AI",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/submissions/{{aiSubmissionId}}/ai-summary",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"regenerate\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Generate dan simpan ringkasan AI\", function () {",
+                  "    try {",
+                  "        pm.response.to.have.status(200);",
+                  "const data = pm.response.json().data;",
+                  "pm.expect(data.status).to.eql(\"AVAILABLE\");",
+                  "pm.expect(data.cached).to.eql(false);",
+                  "pm.expect(data.summary.techStack).to.be.an(\"array\");",
+                  "pm.collectionVariables.set(\"generatedAt\", data.summary.generatedAt);",
+                  "    } catch (error) {",
+                  "        pm.execution.setNextRequest(null);",
+                  "        throw error;",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Baca ringkasan dari cache",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/submissions/{{aiSubmissionId}}/ai-summary",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"regenerate\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Baca ringkasan dari cache\", function () {",
+                  "    try {",
+                  "        pm.response.to.have.status(200);",
+                  "const data = pm.response.json().data;",
+                  "pm.expect(data.status).to.eql(\"AVAILABLE\");",
+                  "pm.expect(data.cached).to.eql(true);",
+                  "pm.expect(data.summary.generatedAt).to.eql(pm.collectionVariables.get(\"generatedAt\"));",
+                  "    } catch (error) {",
+                  "        pm.execution.setNextRequest(null);",
+                  "        throw error;",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "AI fallback dan penilaian",
+      "description": "Gunakan key Gemini invalid atau kosong di server lokal.",
+      "item": [
+        {
+          "name": "Login RECRUITER",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{authBody}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const password = pm.variables.get(\"demoPassword\");",
+                  "if (!password) throw new Error(\"Isi demoPassword di environment lokal.\");",
+                  "const email = pm.variables.get(\"recruiterEmail\");",
+                  "pm.variables.set(\"authBody\", JSON.stringify({ email, password }));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Login RECRUITER\", function () {",
+                  "    try {",
+                  "        pm.response.to.have.status(200);",
+                  "pm.expect(pm.response.json().data.user.role).to.eql(\"RECRUITER\");",
+                  "    } catch (error) {",
+                  "        pm.execution.setNextRequest(null);",
+                  "        throw error;",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Buat challenge Fallback AI",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/challenges",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Fallback AI\",\n  \"targetRole\": \"Backend Engineer\",\n  \"description\": \"Fixture Postman lokal.\",\n  \"stages\": [\n    {\n      \"title\": \"Penyaringan\",\n      \"instructions\": \"Kerjakan tahap Penyaringan.\",\n      \"passingThreshold\": 70,\n      \"criteria\": [\n        {\n          \"name\": \"Fungsionalitas\",\n          \"weight\": 50,\n          \"minScore\": 3\n        },\n        {\n          \"name\": \"Kualitas kode\",\n          \"weight\": 50,\n          \"minScore\": 3\n        }\n      ]\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Buat challenge Fallback AI\", function () {",
+                  "    try {",
+                  "        pm.response.to.have.status(201);",
+                  "const data = pm.response.json().data;",
+                  "pm.expect(data.stages).to.have.lengthOf(1);",
+                  "pm.collectionVariables.set(\"challengeId\", data.id);",
+                  "data.stages.forEach((stage, i) => {",
+                  "    pm.collectionVariables.set(\"stage\" + (i + 1), stage.id);",
+                  "    stage.criteria.forEach((criterion, j) => {",
+                  "        pm.collectionVariables.set(\"criterion\" + (i + 1) + (j + 1), criterion.id);",
+                  "    });",
+                  "});",
+                  "    } catch (error) {",
+                  "        pm.execution.setNextRequest(null);",
+                  "        throw error;",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Daftar kandidat fixture",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/register",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{authBody}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const password = pm.variables.get(\"demoPassword\");",
+                  "if (!password) throw new Error(\"Isi demoPassword di environment lokal.\");",
+                  "const email = \"proofhire-\" + pm.variables.replaceIn(\"{{$guid}}\") + \"@example.com\";",
+                  "pm.collectionVariables.set(\"candidateEmail\", email);",
+                  "pm.variables.set(\"authBody\", JSON.stringify({ name: \"Kandidat Postman\", email, password, role: \"CANDIDATE\" }));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Daftar kandidat fixture\", function () {",
+                  "    try {",
+                  "        pm.response.to.have.status(201);",
+                  "pm.expect(pm.response.json().data.user.role).to.eql(\"CANDIDATE\");",
+                  "    } catch (error) {",
+                  "        pm.execution.setNextRequest(null);",
+                  "        throw error;",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lamar challenge",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/challenges/{{challengeId}}/applications"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Lamar challenge\", function () {",
+                  "    try {",
+                  "        pm.response.to.have.status(201);",
+                  "const data = pm.response.json().data;",
+                  "pm.expect(data.status).to.eql(\"BERJALAN\");",
+                  "pm.expect(data.currentStageId).to.eql(pm.collectionVariables.get(\"stage1\"));",
+                  "pm.collectionVariables.set(\"applicationId\", data.id);",
+                  "    } catch (error) {",
+                  "        pm.execution.setNextRequest(null);",
+                  "        throw error;",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Kirim karya tahap 1",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/challenges/{{challengeId}}/submissions",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stageId\": \"{{stage1}}\",\n  \"repositoryUrl\": \"https://github.com/hekalrapli/ProofHire\",\n  \"summary\": \"Karya fiktif untuk uji API Milestone 2.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Kirim karya tahap 1\", function () {",
+                  "    try {",
+                  "        pm.response.to.have.status(201);",
+                  "pm.collectionVariables.set(\"submission1\", pm.response.json().data.id);",
+                  "    } catch (error) {",
+                  "        pm.execution.setNextRequest(null);",
+                  "        throw error;",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login RECRUITER",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{authBody}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const password = pm.variables.get(\"demoPassword\");",
+                  "if (!password) throw new Error(\"Isi demoPassword di environment lokal.\");",
+                  "const email = pm.variables.get(\"recruiterEmail\");",
+                  "pm.variables.set(\"authBody\", JSON.stringify({ email, password }));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Login RECRUITER\", function () {",
+                  "    try {",
+                  "        pm.response.to.have.status(200);",
+                  "pm.expect(pm.response.json().data.user.role).to.eql(\"RECRUITER\");",
+                  "    } catch (error) {",
+                  "        pm.execution.setNextRequest(null);",
+                  "        throw error;",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Fallback 200 dengan teks asli",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/submissions/{{submission1}}/ai-summary",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"regenerate\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Fallback 200 dengan teks asli\", function () {",
+                  "    try {",
+                  "        pm.response.to.have.status(200);",
+                  "const data = pm.response.json().data;",
+                  "pm.expect(data.status).to.eql(\"UNAVAILABLE\");",
+                  "pm.expect(data.cached).to.eql(false);",
+                  "pm.expect(data.message).to.eql(\"AI summary tidak tersedia.\");",
+                  "pm.expect(data.rawSubmission.summary).to.eql(\"Karya fiktif untuk uji API Milestone 2.\");",
+                  "pm.expect(data.rawSubmission.repositoryUrl).to.eql(\"https://github.com/hekalrapli/ProofHire\");",
+                  "    } catch (error) {",
+                  "        pm.execution.setNextRequest(null);",
+                  "        throw error;",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Penilaian tetap bisa disimpan setelah fallback",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/submissions/{{submission1}}/assessment",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"scores\": [\n    {\n      \"criterionId\": \"{{criterion11}}\",\n      \"score\": 4\n    },\n    {\n      \"criterionId\": \"{{criterion12}}\",\n      \"score\": 4\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Penilaian tetap bisa disimpan setelah fallback\", function () {",
+                  "    try {",
+                  "        pm.response.to.have.status(200);",
+                  "const data = pm.response.json().data;",
+                  "pm.expect(data.assessment.finalScore).to.eql(80);",
+                  "pm.expect(data.application.status).to.eql(\"DITERIMA\");",
+                  "    } catch (error) {",
+                  "        pm.execution.setNextRequest(null);",
+                  "        throw error;",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
