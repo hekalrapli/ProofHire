@@ -91,15 +91,19 @@ export async function listChallenges(user: { id: string; role: Role }) {
     if (user.role === "RECRUITER") {
         const challenges = await findRecruiterChallenges(user.id);
 
-        return challenges.map(({ stages, ...challenge }) => ({
-            ...challenge,
-            totalStages: stages.length,
-            submissionCount: stages[0]?._count.submissions ?? 0,
-            totalSubmissions: stages.reduce(
+        return challenges.map(({ stages, ...challenge }) => {
+            const totalSubmissions = stages.reduce(
                 (sum, stage) => sum + stage._count.submissions,
                 0
-            ),
-        }));
+            );
+
+            return {
+                ...challenge,
+                totalStages: stages.length,
+                submissionCount: totalSubmissions,
+                totalSubmissions,
+            };
+        });
     }
 
     const challenges = await findCandidateChallenges(user.id);
@@ -109,19 +113,12 @@ export async function listChallenges(user: { id: string; role: Role }) {
         const current = application?.submissions.find(
             submission => submission.stageId === summary?.currentStageId
         );
-        const submittedFirstStage = application?.submissions.some(
-            submission => submission.stageId === stages[0]?.id
-        );
 
         return {
             ...challenge,
             totalStages: stages.length,
             application: summary,
-            applicationStatus: !application
-                ? "NOT_APPLIED"
-                : submittedFirstStage
-                    ? "SUBMITTED"
-                    : "APPLIED",
+            applicationStatus: application?.status ?? "NOT_APPLIED",
             progressStatus: summary?.currentStageId
                 ? getStageProgress(current ?? null)
                 : null,

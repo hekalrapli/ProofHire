@@ -274,7 +274,7 @@ export async function createSubmission(
                             id: true,
                             status: true,
                             currentStage: {
-                                select: { id: true, challengeId: true, stageNumber: true },
+                                select: { id: true, challengeId: true },
                             },
                         },
                     },
@@ -294,11 +294,9 @@ export async function createSubmission(
                 return { code: "STAGE_NOT_ACTIVE" } as const;
             }
 
-            const targetsActiveStage = input.stageId
-                ? input.stageId === stage.id
-                : stage.stageNumber === 1;
-
-            if (!targetsActiveStage) return { code: "STAGE_NOT_ACTIVE" } as const;
+            if (input.stageId !== undefined && input.stageId !== stage.id) {
+                return { code: "STAGE_NOT_ACTIVE" } as const;
+            }
 
             const submission = await tx.submission.create({
                 data: {
