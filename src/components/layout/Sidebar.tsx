@@ -1,6 +1,6 @@
 "use client";
 
-import { ClipboardList, Compass, LogOut } from "lucide-react";
+import { ClipboardCheck, Compass, FilePlus, LogOut } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
@@ -27,11 +27,14 @@ export default function Sidebar({ userName, userRole, showLogout = true }: Sideb
   const navItems =
     userRole === "RECRUITER"
       ? [
-          { label: "Buat Tantangan", href: "/recruiter/challenges/new" },
-          { label: "Penilaian Karya", href: "/recruiter/challenges" },
+          { label: "Buat Tantangan", href: "/recruiter/challenges/new", icon: FilePlus },
+          { label: "Penilaian Karya", href: "/recruiter/challenges", icon: ClipboardCheck },
         ]
-      : [{ label: "Tantangan", href: "/candidate/challenges" }];
-  const NavIcon = userRole === "CANDIDATE" ? Compass : ClipboardList;
+      : [{ label: "Tantangan", href: "/candidate/challenges", icon: Compass }];
+  // Halaman ubah tantangan dan ringkasan hasil dibuka dari Penilaian Karya.
+  const activeHref = userRole === "RECRUITER" && pathname !== "/recruiter/challenges/new"
+    ? "/recruiter/challenges"
+    : pathname;
 
   async function handleLogout() {
     setIsLoggingOut(true);
@@ -58,12 +61,13 @@ export default function Sidebar({ userName, userRole, showLogout = true }: Sideb
 
         <nav className="mt-2 space-y-1 lg:mt-6" aria-label="Navigasi dashboard">
           {navItems.map((item) => {
-            const isActive = pathname === item.href;
+            const isActive = activeHref === item.href;
+            const NavIcon = item.icon;
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                aria-current={isActive ? "page" : undefined}
+                aria-current={pathname === item.href ? "page" : isActive ? "true" : undefined}
                 className={`flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm font-medium transition ${
                   isActive
                       ? "bg-stone-100 text-stone-900"

@@ -79,6 +79,13 @@ untuk mencoba lima tantangan mock tanpa login atau database. Melamar dan mengiri
 karya hanya mengubah data mock di tab tersebut; reload mengembalikannya ke awal.
 Untuk memakai API dan akun asli di development, jalankan `PROOFHIRE_CANDIDATE_MOCK=0 npm run dev`.
 
+**Preview recruiter Milestone 2:** Saat `npm run dev`, buka
+[http://localhost:3000/recruiter/challenges](http://localhost:3000/recruiter/challenges)
+untuk mencoba layar recruiter dengan data mock: membuat dan mengubah tantangan multi-stage,
+menilai karya, AI summary, serta mengaktifkan kembali lamaran yang gugur. AI summary untuk
+karya Dimas Saputra selalu gagal supaya tampilan fallback-nya bisa dilihat. Reload mengembalikan
+data ke awal. Untuk memakai API dan akun asli, jalankan `PROOFHIRE_RECRUITER_MOCK=0 npm run dev`.
+
 ## Akun Uji Coba Lokal
 
 Di halaman [Masuk](http://localhost:3000/login), pilih **Kandidat** atau **Recruiter** di bagian **Masuk dengan akun contoh**. Jika database pengembangan baru, buat kedua akun berikut di halaman [Daftar](http://localhost:3000/register) agar tombol bisa digunakan.

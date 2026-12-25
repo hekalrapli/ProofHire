@@ -1,4 +1,5 @@
-import CreateChallengeForm from "@/components/recruiter/CreateChallengeForm";
+import ChallengeEditor from "@/components/recruiter/ChallengeEditor";
+import { recruiterPreviewEnabled } from "@/lib/recruiter-preview";
 
 export default function CreateChallengePage() {
   return (
@@ -12,7 +13,7 @@ export default function CreateChallengePage() {
         </p>
       </header>
 
-      <CreateChallengeForm />
+      <ChallengeEditor demo={recruiterPreviewEnabled} />
     </section>
   );
 }
