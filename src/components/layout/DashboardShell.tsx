@@ -16,11 +16,29 @@ export default function DashboardShell({
   return (
     <RoleGuard allowedRole={allowedRole}>
       {(user) => (
-        <div className="flex min-h-dvh flex-col bg-white lg:flex-row">
-          <Sidebar userName={user.name} userRole={user.role} />
-          <main className="min-w-0 flex-1">{children}</main>
-        </div>
+        <DashboardFrame userName={user.name} role={user.role}>
+          {children}
+        </DashboardFrame>
       )}
     </RoleGuard>
+  );
+}
+
+export function DashboardFrame({
+  userName,
+  role,
+  showLogout = true,
+  children,
+}: {
+  userName: string;
+  role: Role;
+  showLogout?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <div className="flex min-h-dvh flex-col bg-white lg:flex-row">
+      <Sidebar userName={userName} userRole={role} showLogout={showLogout} />
+      <main className="min-w-0 flex-1">{children}</main>
+    </div>
   );
 }

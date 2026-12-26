@@ -1,76 +1,62 @@
-import { CircleCheck } from "lucide-react";
+import { CircleAlert } from "lucide-react";
 import { useState } from "react";
-import { postApi } from "@/lib/api-client";
-import type {
-  CandidateChallengeDetail,
-  CandidateChallengeProgress,
-  CandidateWork,
-} from "@/types/candidate";
-import SubmitWorkForm from "./SubmitWorkForm";
+import type { CandidateChallengeDetail, CandidateWork } from "@/types/candidate";
+import { CandidateButton } from "./CandidateControls";
+import ProgressTracker from "./ProgressTracker";
 
 interface ChallengeDetailProps {
   challenge: CandidateChallengeDetail;
-  onProgressChange: (progress: CandidateChallengeProgress) => void;
+  onApply: () => Promise<void>;
+  onSubmitWork: (work: CandidateWork) => Promise<void>;
 }
 
 export default function ChallengeDetail({
   challenge,
-  onProgressChange,
+  onApply,
+  onSubmitWork,
 }: ChallengeDetailProps) {
-  const { id, title, targetRole, description, stage, application, submission } =
-    challenge;
-  const challengePath = `/api/challenges/${encodeURIComponent(id)}`;
-
-  async function handleSubmitWork(work: CandidateWork) {
-    const submission = await postApi<NonNullable<CandidateChallengeProgress["submission"]>>(
-      `${challengePath}/submissions`,
-      work,
-    );
-    onProgressChange({ application, submission });
-  }
-
-  let actionCard;
-
-  if (submission) {
-    actionCard = <SubmittedCard work={submission} />;
-  } else if (application) {
-    actionCard = <SubmitWorkForm onSubmitWork={handleSubmitWork} />;
-  } else {
-    actionCard = <ApplyCard challengePath={challengePath} onProgressChange={onProgressChange} />;
-  }
+  const { title, targetRole, description, stages, application } = challenge;
+  const orderedStages = [...stages].sort((a, b) => a.stageNumber - b.stageNumber);
+  const stage = application
+    ? orderedStages.find(({ stageNumber }) => stageNumber === application.currentStageNumber)
+    : orderedStages[0];
 
   return (
-    <article className="space-y-4">
+    <article className="space-y-5">
       <header>
-        <h2 className="text-lg font-semibold text-neutral-900">{title}</h2>
-        <p className="mt-2 text-xs text-neutral-500">Posisi yang dituju</p>
-        <p className="text-sm text-neutral-900">{targetRole}</p>
+        <h2 className="text-lg font-semibold text-stone-900">{title}</h2>
+        <p className="mt-2 text-xs text-stone-500">Posisi yang dituju</p>
+        <p className="text-sm text-stone-900">{targetRole}</p>
       </header>
 
-      <section>
-        <h3 className="text-xs font-semibold text-neutral-900">Deskripsi</h3>
-        <p className="mt-1 text-sm leading-relaxed text-neutral-600">{description}</p>
-      </section>
+      {application && (
+        <ProgressTracker
+          application={application}
+          stages={orderedStages}
+          onSubmitWork={onSubmitWork}
+        />
+      )}
 
       <section>
-        <h3 className="text-xs font-semibold text-neutral-900">Instruksi tugas</h3>
-        <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-neutral-600">
-          {stage.instructions}
-        </p>
+        <h3 className="text-xs font-semibold text-stone-900">Deskripsi</h3>
+        <p className="mt-1 text-sm leading-relaxed text-stone-600">{description}</p>
       </section>
 
-      {actionCard}
+      {stage && (!application || !stage.isLocked) && (
+        <section>
+          <h3 className="text-xs font-semibold text-stone-900">Instruksi tugas</h3>
+          <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-stone-600">
+            {stage.instructions}
+          </p>
+        </section>
+      )}
+
+      {!application && <ApplyCard onApply={onApply} />}
     </article>
   );
 }
 
-function ApplyCard({
-  challengePath,
-  onProgressChange,
-}: {
-  challengePath: string;
-  onProgressChange: (progress: CandidateChallengeProgress) => void;
-}) {
+function ApplyCard({ onApply }: { onApply: () => Promise<void> }) {
   const [isApplying, setIsApplying] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -81,10 +67,7 @@ function ApplyCard({
     setIsApplying(true);
 
     try {
-      const application = await postApi<NonNullable<CandidateChallengeProgress["application"]>>(
-        `${challengePath}/applications`,
-      );
-      onProgressChange({ application, submission: null });
+      await onApply();
     } catch (error) {
       setError(error instanceof Error ? error.message : "Gagal melamar tantangan. Coba lagi.");
     } finally {
@@ -93,69 +76,25 @@ function ApplyCard({
   }
 
   return (
-    <div className="rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6">
-      <h3 className="text-base font-semibold text-neutral-900">Lamar tantangan</h3>
-      <p className="mt-1 text-sm text-neutral-600">
+    <section className="rounded-2xl border border-stone-200 bg-white p-4 sm:p-6">
+      <h3 className="text-base font-semibold text-stone-900">Lamar tantangan</h3>
+      <p className="mt-1 text-sm text-stone-600">
         Lamar terlebih dahulu untuk dapat mengirim karya. Setiap tantangan hanya
         dapat dilamar satu kali.
       </p>
 
       {error && (
-        <p
-          role="alert"
-          className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700"
-        >
+        <p role="alert" className="mt-4 flex items-start gap-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+          <CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
           {error}
         </p>
       )}
 
-      <button
-        type="button"
-        disabled={isApplying}
-        onClick={handleApply}
-        className="mt-5 rounded-full bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white
-          transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-60"
-      >
-        {isApplying ? "Melamar..." : "Lamar tantangan"}
-      </button>
-    </div>
-  );
-}
-
-function SubmittedCard({ work }: { work: CandidateWork }) {
-  const { repositoryUrl, summary } = work;
-
-  return (
-    <div className="rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6">
-      <h3 className="flex items-center gap-2 text-base font-semibold text-neutral-900">
-        <CircleCheck aria-hidden="true" className="size-4 text-green-700" />
-        Karya terkirim
-      </h3>
-      <p className="mt-1 text-sm text-neutral-600">
-        Karyamu sudah diterima dan akan dinilai oleh recruiter.
-      </p>
-
-      <dl className="mt-5 space-y-4">
-        <div>
-          <dt className="text-xs text-neutral-500">Tautan repositori</dt>
-          <dd>
-            <a
-              href={repositoryUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-1 block text-sm wrap-anywhere text-neutral-900 underline-offset-4 hover:underline"
-            >
-              {repositoryUrl}
-            </a>
-          </dd>
-        </div>
-        <div>
-          <dt className="text-xs text-neutral-500">Ringkasan singkat</dt>
-          <dd className="mt-1 text-sm leading-relaxed wrap-anywhere whitespace-pre-line text-neutral-900">
-            {summary}
-          </dd>
-        </div>
-      </dl>
-    </div>
+      <div className="mt-4">
+        <CandidateButton onClick={handleApply} disabled={isApplying}>
+          {isApplying ? "Melamar..." : "Lamar tantangan"}
+        </CandidateButton>
+      </div>
+    </section>
   );
 }

@@ -1,10 +1,7 @@
 import { NextResponse } from "next/server";
 import { registerUser, SESSION_MAX_AGE } from "@/services/auth";
 import { registerSchema } from "@/validators/auth";
-
-function fail(status: number, code: string, message: string) {
-    return NextResponse.json({ error: { code, message } }, { status });
-}
+import { fail } from "@/lib/api-auth";
 
 export async function POST(request: Request) {
     const input = registerSchema.safeParse(await request.json().catch(() => null));
