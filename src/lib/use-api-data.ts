@@ -18,13 +18,13 @@ export function useApiData<T>(
   useEffect(() => {
     if (!path) return;
 
-    const controller = new AbortController();
+    let cancelled = false;
     const load = async () => {
       try {
-        const data = await loadData(path, { signal: controller.signal });
-        if (!controller.signal.aborted) setResult({ path, attempt, data });
+        const data = await loadData(path, {});
+        if (!cancelled) setResult({ path, attempt, data });
       } catch (error) {
-        if (controller.signal.aborted || (error instanceof Error && error.name === "AbortError")) return;
+        if (cancelled || (error instanceof Error && error.name === "AbortError")) return;
         setResult({
           path,
           attempt,
@@ -35,7 +35,9 @@ export function useApiData<T>(
 
     void load();
 
-    return () => controller.abort();
+    return () => {
+      cancelled = true;
+    };
   }, [path, attempt, loadData]);
 
   const current = result?.path === path && result.attempt === attempt ? result : undefined;
